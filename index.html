@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>राष्ट्रीय गौ रक्षा दल</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&display=swap" rel="stylesheet">
+<script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Yatra One', cursive;}
+body{background:#fff8e1;color:#222;}
+header{background:linear-gradient(90deg,#ff9933,#138808);color:white;padding:15px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo img{width:50px;}
+nav a{color:white;text-decoration:none;margin-right:15px;font-size:18px;}
+nav a:hover{text-decoration:underline;}
+.section{padding:40px 20px;display:none;}
+.active{display:block;}
+.hero{text-align:center;padding:60px 20px;background:linear-gradient(to right,#ff9933,#ffffff,#138808);}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:20px;}
+.card{background:white;padding:20px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.1);text-align:center;}
+.card img{width:100%;height:200px;object-fit:cover;border-radius:10px;}
+button{padding:8px 15px;background:#ff9933;color:white;border:none;border-radius:5px;cursor:pointer;margin-top:5px;}
+button:hover{background:#e67300;}
+input,textarea{width:100%;padding:8px;margin:5px 0 10px;}
+footer{background:#138808;color:white;text-align:center;padding:15px;margin-top:30px;}
+.admin-box{background:white;padding:20px;border-radius:10px;margin-bottom:20px;}
+.icard{width:300px;padding:15px;border:3px solid #ff9933;border-radius:10px;text-align:center;background:white;margin-top:10px;}
+.icard img{width:100px;height:120px;object-fit:cover;border-radius:5px;}
+@media(max-width:768px){.hero h1{font-size:24px;}}
+</style>
+</head>
+<body onload="init();">
+
+<header>
+<div class="logo">
+<img src="https://cdn-icons-png.flaticon.com/512/616/616408.png">
+<h2>राष्ट्रीय गौ रक्षा दल</h2>
+</div>
+<nav>
+<a href="#" onclick="showPage('home')">Home</a>
+<a href="#" onclick="showPage('works')">हमारे कार्य</a>
+<a href="#" onclick="showPage('workers')">हमारे कार्यकर्ता</a>
+<a href="#" onclick="showPage('leaders')">संघ के मुख्य व्यक्ति</a>
+<a href="#" onclick="showPage('gallery')">Gallery</a>
+<a href="#" onclick="showPage('adminLogin')">Admin</a>
+</nav>
+</header>
+
+<!-- HOME -->
+<section id="home" class="section active">
+<div class="hero">
+<h1>राष्ट्रीय गौ रक्षा दल - गौ माता की सेवा में समर्पित</h1>
+<p>गौ रक्षा हमारा धर्म है</p>
+</div>
+</section>
+
+<!-- WORKS -->
+<section id="works" class="section">
+<h2>हमारे कार्य</h2>
+<div class="cards" id="worksContainer"></div>
+</section>
+
+<!-- WORKERS -->
+<section id="workers" class="section">
+<h2>हमारे कार्यकर्ता</h2>
+<div class="cards" id="workersContainer"></div>
+</section>
+
+<!-- LEADERS -->
+<section id="leaders" class="section">
+<h2>संघ के मुख्य व्यक्ति</h2>
+<div class="cards" id="leadersContainer"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" class="section">
+<h2>Gallery</h2>
+<div class="cards" id="galleryContainer"></div>
+</section>
+
+<!-- ADMIN LOGIN -->
+<section id="adminLogin" class="section">
+<h2>Admin Login</h2>
+<input id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="adminDashboard" class="section">
+<h2>Admin Dashboard</h2>
+<button onclick="logout()">Logout</button>
+
+<div class="admin-box">
+<h3>नया कार्य जोड़ें</h3>
+<input id="newWork">
+<button onclick="addWork()">Add</button>
+</div>
+
+<div class="admin-box">
+<h3>कार्यकर्ता जोड़ें</h3>
+<input id="workerName" placeholder="नाम">
+<input id="workerRole" placeholder="भूमिका">
+<input type="file" id="workerPhoto">
+<button onclick="addWorker()">Add</button>
+</div>
+
+<div class="admin-box">
+<h3>मुख्य व्यक्ति जोड़ें</h3>
+<input id="leaderName" placeholder="नाम">
+<textarea id="leaderBio" placeholder="जीवनी"></textarea>
+<input type="file" id="leaderPhoto">
+<button onclick="addLeader()">Add</button>
+</div>
+
+<div class="admin-box">
+<h3>Gallery Image जोड़ें</h3>
+<input type="file" id="galleryPhoto">
+<button onclick="addGallery()">Add</button>
+</div>
+
+<div class="admin-box">
+<h3>I-Card Generator</h3>
+<input id="icardName" placeholder="नाम">
+<input id="icardRole" placeholder="भूमिका">
+<input type="file" id="icardPhoto">
+<button onclick="generateICard()">Generate</button>
+<div id="icardPreview"></div>
+</div>
+</section>
+
+<footer>
+© 2026 राष्ट्रीय गौ रक्षा दल | संपर्क: 9012729730
+</footer>
+
+<script>
+// Navigation
+function showPage(id){
+document.querySelectorAll('.section').forEach(sec=>sec.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+// Init
+function init(){
+loadWorks();
+loadWorkers();
+loadLeaders();
+loadGallery();
+}
+
+// Login
+function login(){
+if(username.value==="admin" && password.value==="gauraksha123"){
+localStorage.setItem("login","true");
+showPage('adminDashboard');
+}else alert("गलत जानकारी");
+}
+function logout(){localStorage.removeItem("login");showPage('home');}
+
+// WORKS
+function addWork(){
+let works=JSON.parse(localStorage.getItem("works"))||[];
+works.push(newWork.value);
+localStorage.setItem("works",JSON.stringify(works));
+loadWorks();
+}
+function loadWorks(){
+let works=JSON.parse(localStorage.getItem("works"))||[];
+worksContainer.innerHTML="";
+works.forEach(w=>worksContainer.innerHTML+=`<div class="card">${w}</div>`);
+}
+
+// WORKERS
+function addWorker(){
+let workers=JSON.parse(localStorage.getItem("workers"))||[];
+let reader=new FileReader();
+reader.onload=e=>{
+workers.push({name:workerName.value,role:workerRole.value,photo:e.target.result});
+localStorage.setItem("workers",JSON.stringify(workers));
+loadWorkers();
+}
+reader.readAsDataURL(workerPhoto.files[0]);
+}
+function loadWorkers(){
+let workers=JSON.parse(localStorage.getItem("workers"))||[];
+workersContainer.innerHTML="";
+workers.forEach(w=>workersContainer.innerHTML+=`
+<div class="card">
+<img src="${w.photo}">
+<h3>${w.name}</h3>
+<p>${w.role}</p>
+</div>`);
+}
+
+// LEADERS
+function addLeader(){
+let leaders=JSON.parse(localStorage.getItem("leaders"))||[];
+let reader=new FileReader();
+reader.onload=e=>{
+leaders.push({name:leaderName.value,bio:leaderBio.value,photo:e.target.result});
+localStorage.setItem("leaders",JSON.stringify(leaders));
+loadLeaders();
+}
+reader.readAsDataURL(leaderPhoto.files[0]);
+}
+function loadLeaders(){
+let leaders=JSON.parse(localStorage.getItem("leaders"))||[];
+leadersContainer.innerHTML="";
+leaders.forEach(l=>leadersContainer.innerHTML+=`
+<div class="card">
+<img src="${l.photo}">
+<h3>${l.name}</h3>
+<p>${l.bio}</p>
+</div>`);
+}
+
+// GALLERY
+function addGallery(){
+let gallery=JSON.parse(localStorage.getItem("gallery"))||[];
+let reader=new FileReader();
+reader.onload=e=>{
+gallery.push(e.target.result);
+localStorage.setItem("gallery",JSON.stringify(gallery));
+loadGallery();
+}
+reader.readAsDataURL(galleryPhoto.files[0]);
+}
+function loadGallery(){
+let gallery=JSON.parse(localStorage.getItem("gallery"))||[];
+galleryContainer.innerHTML="";
+gallery.forEach(img=>galleryContainer.innerHTML+=`<div class="card"><img src="${img}"></div>`);
+}
+
+// ICARD
+function generateICard(){
+let id="RGD"+Math.floor(Math.random()*10000);
+let reader=new FileReader();
+reader.onload=e=>{
+icardPreview.innerHTML=`
+<div class="icard" id="cardArea">
+<h3>राष्ट्रीय गौ रक्षा दल</h3>
+<p>कार्यकर्ता पहचान पत्र</p>
+<img src="${e.target.result}">
+<h4>${icardName.value}</h4>
+<p>${icardRole.value}</p>
+<p>ID: ${id}</p>
+</div>
+<button onclick="downloadICard()">Download</button>`;
+}
+reader.readAsDataURL(icardPhoto.files[0]);
+}
+function downloadICard(){
+html2canvas(document.getElementById("cardArea")).then(canvas=>{
+let link=document.createElement("a");
+link.download="icard.png";
+link.href=canvas.toDataURL();
+link.click();
+});
+}
+</script>
+
+</body>
+</html>
